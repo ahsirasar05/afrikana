@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Afrikana Governance Encyclopedia</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<header class="site-header">
+  <div class="adinkra">⌖ ✦ ◈ ✦ ⌖</div>
+  <div class="site-title">Afrikana Governance<br>Encyclopedia</div>
+  <hr class="gold-line">
+  <div class="site-sub">An Approach to Afrikan Institution Building</div>
+  <div class="credit">Curated by Ahsir Wright · Introduction to Afrikana Governance</div>
+</header>
+
+<nav class="nav-tabs">
+  <button class="nav-tab active" data-section="encyclopedia">📜 Encyclopedia</button>
+  <button class="nav-tab" data-section="proverbs">🌿 Proverbs</button>
+  <button class="nav-tab" data-section="bookmarks">🔖 Bookmarks <span class="badge" id="bmBadge">0</span></button>
+  <button class="nav-tab" data-section="builder">🏛 Build Nation</button>
+  <button class="nav-tab" data-section="nations">🌍 Nations <span class="badge" id="nationsBadge">0</span></button>
+  <button class="nav-tab" data-section="quiz">⚡ Quiz</button>
+</nav>
+
+<!-- ══════════════════ ENCYCLOPEDIA ══════════════════ -->
+<section id="encyclopedia" class="section active">
+  <div class="wrap">
+    <div class="search-row">
+      <input class="search-input" id="searchInput" type="text" placeholder="Search concepts, people, kingdoms, proverbs..." oninput="filterEntries()">
+      <span class="count-badge" id="searchCount"></span>
+    </div>
+    <div class="filters" id="filterWrap"></div>
+    <div id="entriesContainer"></div>
+  </div>
+</section>
+
+<!-- ══════════════════ PROVERBS ══════════════════ -->
+<section id="proverbs" class="section">
+  <div class="wrap">
+    <div class="section-header">
+      <div class="section-title">African Proverbs & Wisdom</div>
+      <div class="section-desc">Compressed ancestral knowledge. One who knows proverbs knows the wisdom of their ancestors.</div>
+    </div>
+    <div class="search-row" style="margin-bottom:10px">
+      <input class="search-input" id="proverbSearch" type="text" placeholder="Search proverbs..." oninput="proverbSearch=this.value.toLowerCase();renderProverbCards()">
+    </div>
+    <div class="proverb-filter-row" id="proverbFilterRow"></div>
+    <div class="proverb-grid" id="proverbContainer"></div>
+  </div>
+</section>
+
+<!-- ══════════════════ BOOKMARKS ══════════════════ -->
+<section id="bookmarks" class="section">
+  <div class="wrap">
+    <div class="section-header">
+      <div class="section-title">Study Bookmarks</div>
+      <div class="section-desc">Entries saved for deeper study, plus your personal notepad.</div>
+    </div>
+    <div class="bm-grid">
+      <div class="panel-box">
+        <div class="panel-title">📌 Bookmarked Entries</div>
+        <div id="bmList"><div class="bm-empty">Click ☆ on any entry to bookmark it.</div></div>
+      </div>
+      <div class="panel-box notepad">
+        <div class="panel-title">📝 Study Notepad</div>
+        <textarea id="notepadText" placeholder="Your study notes save automatically..."></textarea>
+        <div class="notepad-actions">
+          <button class="np-btn" onclick="saveNotes()">💾 Save</button>
+          <button class="np-btn" onclick="exportNotes()">⬇ Export</button>
+          <button class="np-btn danger" onclick="clearNotes()">✕ Clear</button>
+        </div>
+        <div class="np-saved" id="npSaved"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ BUILDER ══════════════════ -->
+<section id="builder" class="section">
+  <div class="wrap">
+    <div class="section-header">
+      <div class="section-title" id="builderTitle">Build Your Nation</div>
+      <div class="section-desc">Design a complete government based on what you've learned. Multi-select (★) categories allow multiple choices.</div>
+      <div style="display:none;font-size:11px;color:var(--gold);margin-top:6px;font-style:italic;" id="editingNotice">✏ Editing saved nation — citizens and roles will be preserved</div>
+    </div>
+
+    <div class="build-section">
+      <div class="build-section-title">Nation Identity</div>
+      <div class="build-section-sub">Optional — give your nation a name, motto, and flag.</div>
+      <div class="nation-inputs">
+        <input class="build-input" id="nationName" type="text" placeholder="Nation name">
+        <input class="build-input" id="nationMotto" type="text" placeholder="National motto">
+      </div>
+      <div class="logo-zone" onclick="document.getElementById('logoUpload').click()">
+        <p>🏛 Click to upload flag or logo (optional)</p>
+        <img id="logoPreview" class="logo-preview-img" style="display:none">
+        <input type="file" id="logoUpload" accept="image/*" style="display:none" onchange="handleLogo(this)">
+      </div>
+    </div>
+
+    <div id="builderSections"></div>
+
+    <div class="btn-row">
+      <button class="action-btn" onclick="submitBuild()">⌖ ESTABLISH NATION ⌖</button>
+      <button class="action-btn secondary" onclick="cancelEdit()" id="cancelEditBtn" style="display:none;">✕ Cancel Edit</button>
+    </div>
+
+    <div id="resultsPanel" style="display:none;" class="results-panel">
+      <div id="resultHeader" class="result-nation-hdr"></div>
+      <div class="overall-score">
+        <div class="overall-score-num" id="overallScore">—</div>
+        <div class="overall-score-label">Overall Governance Score</div>
+      </div>
+      <div id="ratingBars"></div>
+      <div class="result-breakdown" id="resultBreakdown"></div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="action-btn secondary" style="padding:8px 18px;font-size:9px;" onclick="resetBuild()">↺ Rebuild</button>
+        <button class="action-btn green" style="padding:8px 18px;font-size:9px;" onclick="saveCurrentNation()">💾 Save Nation</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ NATIONS ══════════════════ -->
+<section id="nations" class="section">
+  <div class="wrap">
+    <div class="section-header">
+      <div class="section-title">Saved Nations</div>
+      <div class="section-desc">Your established nations. Share your Nation Code with others so they can join. Full multi-device sync available in the hosted website version.</div>
+    </div>
+    <div class="join-panel">
+      <div class="join-panel-title">Join a Nation</div>
+      <div class="join-row">
+        <input class="join-input" id="joinCodeInput" type="text" maxlength="8" placeholder="Enter Nation Code (e.g. KNG-4829)">
+        <button class="action-btn" style="margin:0;padding:8px 14px;font-size:9px;" onclick="joinNation()">Join →</button>
+      </div>
+    </div>
+    <div id="savedNationsContainer"></div>
+  </div>
+</section>
+
+<!-- ══════════════════ QUIZ ══════════════════ -->
+<section id="quiz" class="section">
+  <div class="wrap">
+    <div class="section-header">
+      <div class="section-title">Test Your Knowledge</div>
+      <div class="section-desc">African-centered questions. Answer positions are randomized every time.</div>
+    </div>
+    <div class="quiz-filter-row" id="quizFilterRow"></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="quiz-panel" id="quizPanel"></div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  Introduction to Afrikana Governance · An Approach to Afrikan Institution Building · Curated by Ahsir Wright
+</footer>
+
+<!-- Load data files then app -->
+<script src="data-entries.js"></script>
+<script src="data-proverbs.js"></script>
+<script src="data-quiz.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
